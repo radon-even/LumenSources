@@ -1,6 +1,6 @@
 # LUMEN SOURCES
 
-A modular Lampa extension foundation for discovering available playback options from user-configured, authorized media providers.
+A modular Lampa extension for discovering playback options from user-configured media libraries and authorized online sources.
 
 ## Current status
 
@@ -12,7 +12,7 @@ A modular Lampa extension foundation for discovering available playback options 
 - Displays quality, audio and language metadata returned by providers.
 - Hands a selected direct HTTP(S) media URL to the Lampa player.
 
-No media providers are bundled yet. The screen intentionally reports this instead of showing fabricated streams. Playback support depends on the selected provider returning a direct stream URL compatible with the device and Lampa player.
+No media providers are bundled yet. The screen intentionally reports this instead of showing fabricated streams. The project roadmap prioritizes a user-configured Jellyfin adapter, then optional licensed/public-domain sources. TMDB is metadata only, not a video source. See [Architecture](docs/ARCHITECTURE.md).
 
 ## Install for testing
 
@@ -59,6 +59,6 @@ Only integrate services and media libraries you are authorized to access. This p
 - Test on the target Xiaomi Android TV device; desktop browser testing is not a substitute for TV remote/focus testing.
 - Lampa APIs can vary by app build. Verify the context-menu hook and player behavior on the installed version before relying on them.
 
-## Roadmap
+## Product decisions\n\n- TMDB: title metadata and matching only; never a video host.\n- Jellyfin: first full provider adapter, using the user's own server and credentials.\n- Just Player: optional external playback target, not a content source.\n- Online sources: integrate only through authorized APIs/playback paths; no DRM, paywall, or access-control circumvention.\n\nSee [Architecture](docs/ARCHITECTURE.md) for the technical decision record.\n\n## Roadmap
 
 See [docs/ROADMAP.md](docs/ROADMAP.md).
