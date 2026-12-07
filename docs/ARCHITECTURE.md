@@ -19,17 +19,17 @@ From a movie or series card in Lampa, open LUMEN SOURCES and show a list of inde
 
 ## MVP provider strategy
 
-### First: personal media server adapter
+### First: legal availability discovery
 
-Prioritize Jellyfin as the first full playback adapter. It offers a user-controlled library and authenticated playback API. The user supplies their own server URL and API credentials in LUMEN SOURCES settings. The plugin must never contain shared credentials.
+Use TMDB to identify the title and query regional watch-availability data where supported. This is a discovery/link-out feature: provider availability is not a direct video stream, does not guarantee the user's subscription, and does not expose the provider's protected media URL. The UI should show service name, offer type (subscription / free with ads / rent / buy when supplied), region, and an official provider link. TMDB search and external-ID matching are documented at https://developer.themoviedb.org/docs/finding-data. Discover/TV endpoints expose watch-region and watch-provider filters: https://developer.themoviedb.org/reference/discover-movie and https://developer.themoviedb.org/reference/discover-tv.
 
-Emby/Plex can follow as separate adapters after Jellyfin is validated.
+### Second: optional personal media server
 
-### Online catalogues
+Add Jellyfin as the first full playback adapter for users who have their own server. The user supplies their own server URL and API credentials in LUMEN SOURCES settings. The plugin must never contain shared credentials. Emby/Plex can follow as separate adapters after Jellyfin is validated.
 
-Use TMDB only for catalogue metadata and title matching, not as a source of video streams. TMDB's API supports title search and lookup by external IDs. See https://developer.themoviedb.org/docs/finding-data and https://developer.themoviedb.org/docs/search-and-query-for-details.
+### Third: public-domain / openly licensed catalogue
 
-A later optional adapter may search Internet Archive for items with explicit public-domain or compatible Creative Commons licence metadata and direct playable files. Treat uploader-provided rights metadata as a signal, not a legal guarantee; display the licence and item page and do not silently classify unknown rights as free. Internet Archive itself warns it cannot guarantee the copyright status of collection items. See https://internetarchive.readthedocs.io/en/stable/metadata.html and https://archivesupport.zendesk.com/hc/en-us/articles/360018359991-Search-A-Basic-Guide.
+A later optional adapter may search Internet Archive for items with explicit public-domain or compatible Creative Commons licence metadata and direct playable files. Treat uploader-provided rights metadata as a signal, not a legal guarantee; display the licence and item page and do not silently classify unknown rights as free. Internet Archive itself describes licenseurl as metadata and cannot guarantee every uploader's rights. See https://internetarchive.readthedocs.io/en/stable/metadata.html and https://archivesupport.zendesk.com/hc/en-us/articles/360018359991-Search-A-Basic-Guide.
 
 Commercial streaming services should be integrated only through their official supported playback/deep-link mechanisms. Do not scrape protected catalogues, extract protected streams, bypass DRM, paywalls, account restrictions, or regional controls.
 
