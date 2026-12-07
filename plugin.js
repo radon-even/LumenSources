@@ -149,12 +149,13 @@
         Lampa.Manifest.plugins = {
             type: 'video',
             name: 'LUMEN SOURCES',
-            version: '0.1.1',
+            version: '0.1.3',
             description: 'Выбор доступных вариантов просмотра',
             component: 'lumen_sources_screen',
             onContextMenu: function () {
                 return {
                     title: 'LUMEN SOURCES',
+                    name: 'LUMEN SOURCES',
                     description: 'Открыть список источников'
                 };
             },
@@ -173,7 +174,7 @@
     }
 
     window.LumenSources = {
-        version: '0.1.1',
+        version: '0.1.3',
         registerProvider: function (provider) {
             if (!provider || !provider.name || typeof provider.search !== 'function') {
                 throw new Error('Provider must have name and search(movie) function');
