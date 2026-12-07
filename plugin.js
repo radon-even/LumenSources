@@ -4,73 +4,39 @@
     if (window.lumen_sources_ready) return;
     window.lumen_sources_ready = true;
 
-    var PROVIDERS = [];
-    var STYLE_ID = 'lumen-sources-style';
+    var providers = [];
 
-    function log() {
-        var args = Array.prototype.slice.call(arguments);
-        args.unshift('[LumenSources]');
-        console.log.apply(console, args);
+    function log(message) {
+        if (window.console && console.log) console.log('[LumenSources] ' + message);
     }
 
-    function addStyles() {
-        if (document.getElementById(STYLE_ID)) return;
-
-        var css = [
-            '.lumen-sources { padding: 1.5em 2em; color: #fff; }',
-            '.lumen-sources__intro { opacity: .7; margin: .5em 0 1.5em; }',
-            '.lumen-sources__movie { font-size: 1.35em; font-weight: 600; margin-bottom: .35em; }',
-            '.lumen-sources__list { display: flex; flex-direction: column; gap: .7em; max-width: 58em; }',
-            '.lumen-sources__item { padding: 1em 1.2em; border: 1px solid rgba(255,255,255,.13); border-radius: .7em; background: rgba(255,255,255,.045); }',
-            '.lumen-sources__item-title { font-weight: 600; margin-bottom: .35em; }',
-            '.lumen-sources__meta { opacity: .65; font-size: .85em; }',
-            '.lumen-sources__empty { padding: 1.2em; border: 1px dashed rgba(255,255,255,.2); border-radius: .7em; opacity: .75; }',
-            '.lumen-sources__tag { display: inline-block; margin-right: .5em; padding: .2em .55em; border-radius: .35em; background: rgba(255,255,255,.1); font-size: .8em; }'
-        ].join('\n');
-
-        var style = document.createElement('style');
-        style.id = STYLE_ID;
-        style.textContent = css;
-        document.head.appendChild(style);
-    }
-
-    function safeText(value) {
+    function text(value) {
         return value == null ? '' : String(value);
     }
 
     function SourcesScreen(object) {
-        var movie = object && (object.movie || object.card) || {};
+        var movie = object && object.movie ? object.movie : {};
         var root = $('<div class="lumen-sources"></div>');
+        var scroll = new Lampa.Scroll({ mask: true, over: true });
         var alive = true;
-        var title = safeText(movie.title || movie.name || object.title || 'Выбранный фильм');
+        var title = text(movie.title || movie.name || 'Выбранный фильм');
 
-        this.create = function () {
-            addStyles();
-            render();
-            return root;
-        };
+        function row(label, details) {
+            var item = $('<div class="lumen-sources__item selector"></div>');
+            $('<div class="lumen-sources__title"></div>').text(label).appendTo(item);
+            if (details) $('<div class="lumen-sources__meta"></div>').text(details).appendTo(item);
+            scroll.append(item);
+        }
 
-        function render() {
-            root.empty();
-
-            $('<div class="lumen-sources__movie"></div>').text(title).appendTo(root);
-            $('<div class="lumen-sources__intro"></div>')
-                .text('Выберите доступный вариант просмотра. Список формируется подключёнными источниками.')
-                .appendTo(root);
-
-            var list = $('<div class="lumen-sources__list"></div>').appendTo(root);
-
-            if (!PROVIDERS.length) {
-                $('<div class="lumen-sources__empty"></div>')
-                    .text('Источники пока не подключены. Это стартовая версия расширения; следующим этапом добавим совместимые источники и проверку качества/языка.')
-                    .appendTo(list);
+        function loadSources() {
+            if (!providers.length) {
+                row('Источники пока не подключены', 'Это стартовая версия. Следующим этапом добавим совместимые сервисы и медиатеки.');
                 return;
             }
 
-            var pending = $('<div class="lumen-sources__empty"></div>')
-                .text('Ищем варианты просмотра…').appendTo(list);
+            row('Поиск вариантов просмотра…', 'Пожалуйста, подождите');
 
-            Promise.all(PROVIDERS.map(function (provider) {
+            var jobs = providers.map(function (provider) {
                 try {
                     return Promise.resolve(provider.search(movie)).then(function (items) {
                         return (items || []).map(function (item) {
@@ -78,46 +44,43 @@
                             return item;
                         });
                     }).catch(function (error) {
-                        log('Provider failed:', provider.name, error);
+                        log('Источник ' + provider.name + ' вернул ошибку: ' + error);
                         return [];
                     });
                 } catch (error) {
-                    log('Provider error:', provider.name, error);
+                    log('Ошибка источника ' + provider.name + ': ' + error);
                     return Promise.resolve([]);
                 }
-            })).then(function (groups) {
+            });
+
+            Promise.all(jobs).then(function (groups) {
                 if (!alive) return;
-                pending.remove();
+                scroll.clear();
 
                 var results = [].concat.apply([], groups);
                 if (!results.length) {
-                    $('<div class="lumen-sources__empty"></div>')
-                        .text('Подключённые источники не вернули доступных вариантов.')
-                        .appendTo(list);
+                    row('Ничего не найдено', 'Подключённые источники не вернули доступных вариантов.');
                     return;
                 }
 
                 results.forEach(function (item) {
-                    var card = $('<div class="lumen-sources__item"></div>').appendTo(list);
-                    $('<div class="lumen-sources__item-title"></div>')
-                        .text(safeText(item.title || item.providerName)).appendTo(card);
+                    var details = [];
+                    if (item.quality) details.push(item.quality);
+                    if (item.audio) details.push(item.audio);
+                    else if (item.language) details.push(item.language);
+                    if (item.providerName) details.push(item.providerName);
 
-                    var tags = [];
-                    if (item.quality) tags.push(item.quality);
-                    if (item.audio) tags.push(item.audio);
-                    if (item.language) tags.push(item.language);
-
-                    if (tags.length) {
-                        var meta = $('<div class="lumen-sources__meta"></div>').appendTo(card);
-                        tags.forEach(function (tag) {
-                            $('<span class="lumen-sources__tag"></span>').text(tag).appendTo(meta);
-                        });
-                    }
+                    var element = $('<div class="lumen-sources__item selector"></div>');
+                    $('<div class="lumen-sources__title"></div>')
+                        .text(text(item.title || item.providerName || 'Вариант просмотра'))
+                        .appendTo(element);
+                    $('<div class="lumen-sources__meta"></div>')
+                        .text(details.join(' · '))
+                        .appendTo(element);
 
                     if (item.url && /^https?:\/\//i.test(item.url)) {
-                        card.addClass('selector');
-                        card.on('hover:enter', function () {
-                            if (window.Lampa && Lampa.Player && typeof Lampa.Player.play === 'function') {
+                        element.on('hover:enter', function () {
+                            if (Lampa.Player && typeof Lampa.Player.play === 'function') {
                                 Lampa.Player.play({
                                     url: item.url,
                                     title: title,
@@ -126,33 +89,74 @@
                             }
                         });
                     }
+
+                    scroll.append(element);
                 });
             });
         }
+
+        this.create = function () {
+            var header = $('<div class="lumen-sources__header"></div>');
+            $('<div class="lumen-sources__movie"></div>').text(title).appendTo(header);
+            $('<div class="lumen-sources__hint"></div>')
+                .text('Выберите доступный вариант просмотра')
+                .appendTo(header);
+            root.append(header);
+            root.append(scroll.render());
+            loadSources();
+            return root;
+        };
 
         this.start = function () {};
         this.stop = function () {};
         this.render = function () { return root; };
         this.destroy = function () {
             alive = false;
+            scroll.destroy();
             root.remove();
         };
         this.empty = function () {};
     }
 
+    function addStyles() {
+        if (document.getElementById('lumen-sources-style')) return;
+        var style = document.createElement('style');
+        style.id = 'lumen-sources-style';
+        style.textContent = [
+            '.lumen-sources{padding:1.5em 2em;color:#fff}',
+            '.lumen-sources__header{margin-bottom:1.2em}',
+            '.lumen-sources__movie{font-size:1.35em;font-weight:600}',
+            '.lumen-sources__hint,.lumen-sources__meta{opacity:.65;font-size:.88em;margin-top:.35em}',
+            '.lumen-sources__item{padding:1em 1.2em;margin:.5em 0;border:1px solid rgba(255,255,255,.14);border-radius:.7em;background:rgba(255,255,255,.045)}',
+            '.lumen-sources__item.focus,.lumen-sources__item:focus{border-color:#fff;background:rgba(255,255,255,.12)}',
+            '.lumen-sources__title{font-weight:600}'
+        ].join('\n');
+        document.head.appendChild(style);
+    }
+
     function init() {
         if (!window.Lampa || !Lampa.Component || !Lampa.Manifest) {
-            log('Lampa API is not ready; plugin initialization skipped.');
+            log('Lampa API is not ready');
             return;
         }
 
         addStyles();
-        Lampa.Component.add('lumen_sources_screen', SourcesScreen);
+
+        if (!Lampa.Component.get || !Lampa.Component.get('lumen_sources_screen')) {
+            Lampa.Component.add('lumen_sources_screen', SourcesScreen);
+        }
 
         Lampa.Manifest.plugins = {
             type: 'video',
+            name: 'LUMEN SOURCES',
+            version: '0.1.1',
+            description: 'Выбор доступных вариантов просмотра',
+            component: 'lumen_sources_screen',
             onContextMenu: function () {
-                return { title: 'LUMEN SOURCES — Источники' };
+                return {
+                    name: 'LUMEN SOURCES',
+                    description: 'Открыть список источников'
+                };
             },
             onContextLauch: function (card) {
                 Lampa.Activity.push({
@@ -165,27 +169,19 @@
             }
         };
 
-        if (Lampa.SettingsApi && Lampa.SettingsApi.addComponent) {
-            Lampa.SettingsApi.addComponent({
-                component: 'lumen_sources',
-                name: 'LUMEN SOURCES',
-                icon: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16v12H4zM8 20h8v-2H8z"/></svg>'
-            });
-        }
-
-        log('Initialized. Providers:', PROVIDERS.length);
+        log('Initialized. Providers: ' + providers.length);
     }
 
     window.LumenSources = {
-        version: '0.1.0',
+        version: '0.1.1',
         registerProvider: function (provider) {
             if (!provider || !provider.name || typeof provider.search !== 'function') {
                 throw new Error('Provider must have name and search(movie) function');
             }
-            PROVIDERS.push(provider);
+            providers.push(provider);
         },
         getProviders: function () {
-            return PROVIDERS.map(function (provider) { return provider.name; });
+            return providers.map(function (provider) { return provider.name; });
         }
     };
 
@@ -194,17 +190,5 @@
         Lampa.Listener.follow('app', function (event) {
             if (event.type === 'ready') init();
         });
-    } else {
-        var attempts = 0;
-        var timer = setInterval(function () {
-            attempts++;
-            if (window.appready && window.Lampa) {
-                clearInterval(timer);
-                init();
-            } else if (attempts > 100) {
-                clearInterval(timer);
-                log('Timed out waiting for Lampa.');
-            }
-        }, 100);
     }
 })();
