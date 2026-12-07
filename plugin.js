@@ -154,7 +154,7 @@
             component: 'lumen_sources_screen',
             onContextMenu: function () {
                 return {
-                    name: 'LUMEN SOURCES',
+                    title: 'LUMEN SOURCES',
                     description: 'Открыть список источников'
                 };
             },
