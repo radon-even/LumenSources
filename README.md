@@ -4,7 +4,7 @@ A modular Lampa extension foundation for discovering available playback options 
 
 ## Current status
 
-**0.1.0 — foundation / prototype**
+**0.1.2 — foundation / prototype**
 
 - Registers a "LUMEN SOURCES — Источники" action in the Lampa video-card context menu.
 - Opens a dedicated source-selection screen.
@@ -19,13 +19,13 @@ No media providers are bundled yet. The screen intentionally reports this instea
 After GitHub Pages is enabled for this repository (Settings → Pages → Deploy from a branch → `main` → `/ (root)`), use:
 
 ```
-https://kirillnikolenkoo-sudo.github.io/LumenSources/plugin.js
+https://radon-even.github.io/LumenSources/plugin.js
 ```
 
 Alternatively, the raw file URL can be used for development:
 
 ```
-https://raw.githubusercontent.com/kirillnikolenkoo-sudo/LumenSources/main/plugin.js
+https://raw.githubusercontent.com/radon-even/LumenSources/main/plugin.js
 ```
 
 In Lampa: Settings → Extensions → Add plugin → paste the URL. Confirm the external-plugin warning.
