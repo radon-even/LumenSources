@@ -26,6 +26,6 @@
 - [ ] Test playback and resume behavior on TV
 
 ## Release
-- [ ] Enable GitHub Pages from main / root
-- [ ] Verify published plugin URL returns JavaScript
+- [x] Enable GitHub Pages from main / root
+- [x] Verify published plugin URL returns JavaScript
 - [ ] Install on Xiaomi TV and run smoke tests
