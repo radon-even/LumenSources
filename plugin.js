@@ -134,6 +134,27 @@
         document.head.appendChild(style);
     }
 
+    function addSidebarItem() {
+        var list = $('.menu .menu__list').eq(0);
+        if (!list.length || list.find('.lumen-sources-menu-item').length) return;
+
+        var button = $('<li class="menu__item selector lumen-sources-menu-item">' +
+            '<div class="menu__ico"><span style="font-size:1.2em">▶</span></div>' +
+            '<div class="menu__text">LUMEN SOURCES</div>' +
+        '</li>');
+
+        button.on('hover:enter', function () {
+            Lampa.Activity.push({
+                url: '',
+                title: 'LUMEN SOURCES',
+                component: 'lumen_sources_screen',
+                page: 1
+            });
+        });
+
+        list.append(button);
+    }
+
     function init() {
         if (!window.Lampa || !Lampa.Component || !Lampa.Manifest) {
             log('Lampa API is not ready');
@@ -149,7 +170,7 @@
         Lampa.Manifest.plugins = {
             type: 'video',
             name: 'LUMEN SOURCES',
-            version: '0.1.3',
+            version: '0.1.4',
             description: 'Выбор доступных вариантов просмотра',
             component: 'lumen_sources_screen',
             onContextMenu: function () {
@@ -169,6 +190,8 @@
                 });
             }
         };
+
+        addSidebarItem();
 
         log('Initialized. Providers: ' + providers.length);
     }
