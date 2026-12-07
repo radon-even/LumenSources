@@ -14,8 +14,8 @@
 - [ ] Add timeout, cancellation and duplicate-result handling
 
 ## Phase 3 — Authorized sources
-- [ ] Select supported legal catalogues / personal media services
-- [ ] Implement one adapter at a time
+- [x] Choose MVP architecture: TMDB metadata + user-owned Jellyfin library + optional authorized online sources\n- [ ] Select and document supported legal online catalogues
+- [ ] Implement Jellyfin adapter first, one provider at a time
 - [ ] Display verified resolution, audio language and subtitles
 - [ ] Distinguish unknown metadata from confirmed metadata
 
